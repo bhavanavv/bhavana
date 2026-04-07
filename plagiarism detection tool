@@ -1,0 +1,88 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <sstream>
+#include <unordered_set>
+#include <algorithm>
+#include <iomanip>
+
+using namespace std;
+
+// Function to preprocess text: converts to lowercase and removes punctuation
+string preprocess(string text) {
+    string result = "";
+    for (char c : text) {
+        if (ispunct(c)) continue; // Remove punctuation
+        result += tolower(c);    // Convert to lowercase
+    }
+    return result;
+}
+
+// Function to convert string into a set of unique tokens (words)
+unordered_set<string> getTokens(string text) {
+    unordered_set<string> tokens;
+    stringstream ss(text);
+    string word;
+    while (ss >> word) {
+        tokens.insert(preprocess(word));
+    }
+    return tokens;
+}
+
+// Function to calculate Similarity Percentage using Jaccard Similarity
+// Formula: (Intersection / Union) * 100
+double calculateSimilarity(const unordered_set<string>& set1, const unordered_set<string>& set2) {
+    if (set1.empty() && set2.empty()) return 100.0;
+    
+    int intersectionCount = 0;
+    for (const string& word : set1) {
+        if (set2.find(word) != set2.end()) {
+            intersectionCount++;
+        }
+    }
+
+    // Union = Size of Set A + Size of Set B - Intersection
+    int unionCount = set1.size() + set2.size() - intersectionCount;
+
+    return (static_cast<double>(intersectionCount) / unionCount) * 100.0;
+}
+
+int main() {
+    string doc1, doc2;
+
+    cout << "--- Plagiarism Detection Tool ---" << endl;
+
+    // Input for Document 1
+    cout << "\nEnter content for Document 1:\n";
+    getline(cin, doc1);
+
+    // Input for Document 2
+    cout << "\nEnter content for Document 2:\n";
+    getline(cin, doc2);
+
+    // Tokenizing and Hashing
+    unordered_set<string> tokens1 = getTokens(doc1);
+    unordered_set<string> tokens2 = getTokens(doc2);
+
+    // Calculation
+    double similarity = calculateSimilarity(tokens1, tokens2);
+
+    // Display Results
+    cout << "\n---------------------------------" << endl;
+    cout << "Results Analysis:" << endl;
+    cout << "Document 1 Unique Words: " << tokens1.size() << endl;
+    cout << "Document 2 Unique Words: " << tokens2.size() << endl;
+    cout << fixed << setprecision(2);
+    cout << "Similarity Percentage: " << similarity << "%" << endl;
+
+    if (similarity > 70.0) {
+        cout << "Status: High level of similarity detected!" << endl;
+    } else if (similarity > 30.0) {
+        cout << "Status: Moderate similarity detected." << endl;
+    } else {
+        cout << "Status: Content appears to be original." << endl;
+    }
+    cout << "---------------------------------" << endl;
+
+    return 0;
+}
